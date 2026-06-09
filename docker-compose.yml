@@ -1,0 +1,39 @@
+services:
+  web:
+    build: .
+    container_name: vinyl_vibes_ci_web
+    ports:
+      - "8080:80"
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      - mysql_db
+    command: sh -c "mkdir -p writable/cache writable/logs writable/session writable/uploads public/uploads && chmod -R 777 writable public/uploads && apache2-foreground"
+
+  mysql_db:
+    image: mysql:8.0
+    container_name: vinyl_vibes_ci_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: toor
+      MYSQL_DATABASE: vinyl_vibes_ci
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: vinyl_vibes_ci_phpmyadmin
+    restart: always
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: mysql_db
+      PMA_USER: root
+      PMA_PASSWORD: toor
+    depends_on:
+      - mysql_db
+
+volumes:
+  mysql_data:
